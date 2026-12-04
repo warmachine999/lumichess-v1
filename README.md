@@ -4,7 +4,7 @@
 
 ### The original physical smart chessboard
 
-**A connected chessboard that reads magnetic pieces, tracks the real position, and uses RGB lighting to guide play.**
+**A connected chessboard that detects magnetic pieces, tracks the physical position, and uses RGB lighting to guide play.**
 
 ![ESP32](https://img.shields.io/badge/Controller-ESP32--WROOM--32U-blue)
 ![Board](https://img.shields.io/badge/Board-8%C3%978-green)
@@ -15,82 +15,80 @@
 
 ---
 
+## Current firmware line
+
+<badge color="success">V20 is the current supplied V1 target</badge>
+
+The supplied **Chess Web V20** source builds on the V19 feature line. V19 is retained as the previous version for comparison and rollback.
+
+V20 adds persistent per-square LED colors, persistent animation/settings values, configurable sensor-pattern deep sleep, and direct numeric Home IP access. It retains the physical reed-switch board, chess UI, LED controls, touch/spare-GPIO features, and browser firmware updater.
+
+**The V19 and V20 archives have been inspected and bundled together. The complete source and web assets are not yet committed in this GitHub repository.** See [V19 / V20 source review](docs/V19_V20_REVIEW.md) and the [firmware import note](firmware/README.md). Do not treat the documentation-only repository as a compiled or hardware-verified release.
+
 ## Project identity
 
-**LumiChess V1** is the first-generation Smart Chessboard project. It focuses on physical chess: detecting magnetic pieces on an 8×8 board, tracking their positions with an ESP32, and communicating board states through individually addressable RGB LEDs and a local browser dashboard.
+**LumiChess V1** is the first-generation physical chessboard. It uses magnetic pieces, an 8×8 reed-switch matrix, an ESP32-WROOM-32U, 64 individually addressable RGB LEDs, and a local browser dashboard.
 
-This repository is intentionally separate from **LumiMate V2**. V1 keeps the original reed-switch architecture; V2 is the next-generation NFC and offline-AI platform.
+This repository is separate from **[LumiMate V2](https://github.com/warmachine999/lumimate-v2)**, the next-generation NFC and offline-AI smart board.
 
 ## V1 hardware
 
-| Subsystem | Current documented design |
+| Subsystem | Design |
 |---|---|
 | Controller | ESP32-WROOM-32U |
 | Board | 8 × 8 squares |
-| Piece detection | 64 reed switches in an 8-row × 8-column matrix |
+| Piece detection | 64 reed switches, 8-row × 8-column matrix |
 | Piece markers | Magnets in the chess pieces |
 | Lighting | 64 WS2812B RGB LEDs |
-| LED data | GPIO 2 |
-| Wireless interface | ESP32 local Wi-Fi web interface |
-| Dashboard | `http://192.168.4.1/app` in the documented AP build |
-| Hardware console | `http://192.168.4.1/` in the documented AP build |
+| LED data | GPIO 2, GRB |
+| Local AP | `Smart Chess` |
+| AP address | `192.168.4.1` |
+| Home network | Optional 2.4 GHz router connection |
+| Home access | Numeric IP shown in Settings → Wi-Fi |
+| Optional mDNS | `smartchess.local` |
 
-## Intended features
+## Wi-Fi behavior
 
-- Physical piece-position detection.
-- Chessboard state and move feedback.
-- Square highlighting and RGB animations.
-- Browser-based chess controls and board mirroring.
-- Sensor mapping, calibration, and diagnostics.
-- Game history, chess learning, and puzzles.
-- Local operation without requiring a cloud chess service.
+The supplied V20 firmware starts the ESP32 hotspot and can also connect to a saved home router in AP+STA mode. **The hotspot remains enabled as a fallback**; home Wi-Fi does not replace it. Hotspot-only mode disables the saved-router auto-reconnect path. The ESP32 has one 2.4 GHz radio, so scanning and joining may briefly affect the hotspot.
 
-Feature availability depends on the exact firmware build. A page or control in the dashboard is not proof that the connected hardware or an external service has been tested.
+If the goal is to stop the ESP32 from broadcasting its own network, the supplied code does not yet implement that behavior.
 
-## Architecture
+## Main features
 
-```mermaid
-flowchart TD
-  A[Magnetic chess pieces] --> B[64 reed switches]
-  B --> C[8 x 8 matrix scan]
-  C --> D[ESP32-WROOM-32U]
-  D --> E[Chess and board logic]
-  D --> F[64 WS2812B LEDs]
-  D --> G[Local web dashboard]
-  G --> H[Phone / PC browser]
-```
+- Physical piece-position detection and board mirroring.
+- Chess controls, move feedback, learning, and puzzles.
+- 64-square RGB lighting, animations, and Light Lab.
+- Saved manual LED overrides and persistent animation/settings in V20.
+- Sensor mapping, calibration, raw testing, and diagnostics.
+- Touch and programmable spare-GPIO controls.
+- Browser firmware updater.
+- Configurable sensor-pattern deep sleep with timer-based polling.
 
-## Repository structure
+During deep sleep, Wi-Fi, the web server, mDNS, and LEDs are unavailable. The ESP32 wakes on a timer to check the selected sensor pattern; it is not an immediate reed-switch GPIO wake.
 
-```text
-lumichess-v1/
-├── README.md
-├── docs/
-│   ├── HARDWARE.md
-│   ├── PINOUT.md
-│   └── TEST_PLAN.md
-└── firmware/
-    └── README.md
-```
+Feature availability depends on the firmware and connected hardware. A dashboard control alone is not proof of physical validation.
 
-## Firmware status
+## Hardware and documentation
 
-The original `smart_chess` repository currently documents a V12 single-file sketch. Your later V19/V20 build is the intended source to migrate as the V1 firmware baseline, but that archive has not been supplied in this repository setup session. **Do not treat V12 as the newest V1 firmware.** The firmware folder explains the migration status.
+- [Hardware overview](docs/HARDWARE.md)
+- [Pinout and logical matrix mapping](docs/PINOUT.md)
+- [Test plan](docs/TEST_PLAN.md)
+- [V19 / V20 source review](docs/V19_V20_REVIEW.md)
+- [Firmware source status](firmware/README.md)
 
-Original repository: [warmachine999/smart_chess](https://github.com/warmachine999/smart_chess)
+## Important engineering notes
 
-## Engineering notes
-
-- Confirm the saved row/column mapping against the actual board before rewiring.
+- Verify the saved row/column mapping before rewiring.
 - Test all 64 squares individually, including H8.
 - Check adjacent-switch activation and matrix ghosting before calibration.
-- Do not power the LED array directly from an ESP32 GPIO. Use a suitable regulated LED supply and common ground.
-- Record the exact ESP32 board profile, firmware version, and partition setting for every verified build.
+- Use a regulated LED supply sized for the full LED load and a common ground.
+- The browser firmware updater has no additional login in the supplied source. Keep the board on a trusted network and do not expose its web server to the public internet.
+- Do not publish home Wi-Fi passwords, API tokens, or other private credentials.
+- Compile the exact sketch with the intended ESP32 board profile and OTA-capable partition before flashing.
 
-## Project boundary
+## Version separation
 
-LumiChess V1 is the reed-switch chessboard. The custom NFC PCB, multi-reader experiments, offline AI platform, and multi-game expansion belong in **[LumiMate V2](https://github.com/warmachine999/lumimate-v2)**.
+- **LumiChess V1:** ESP32-WROOM-32U, reed switches, magnetic pieces, RGB chessboard.
+- **LumiMate V2:** ESP32-S3, custom PCB, NFC piece identification, offline AI, and multi-game platform.
 
-## Project status
-
-This repository starts as the clean V1 project home. Hardware notes are documented; the exact V19/V20 firmware migration and physical validation remain to be completed.
+Keep the pin maps, sensing code, and firmware architecture separate.
