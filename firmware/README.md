@@ -1,22 +1,38 @@
 # LumiChess V1 Firmware
 
-This folder is reserved for the verified V1 firmware source.
+## Current supplied source
 
-## Migration status
+**V20 is the current V1 firmware target.** The supplied V20 archive includes the V19 feature line and adds:
 
-The old public repository `warmachine999/smart_chess` currently contains:
+- Persistent per-square manual LED color overrides.
+- Persistent animation modes, palettes, brightness/speed, and custom slots.
+- Configurable sensor-pattern deep sleep with timer-based polling.
+- Numeric Home IP access while connected to the home router.
 
-`firmware/SmartChess_V12_COMPLETE_SINGLE_FILE.ino`
+The supplied V19 archive is retained as a historical baseline.
 
-Your later V19/V20 archive is the intended V1 firmware source for migration. It was not attached during creation of this repository, so it has not been copied here.
+## Source package status
 
-**Do not rename V12 as V19 or V20.** When the exact archive is available, inspect it, identify the confirmed working sketch, and migrate that source with its libraries, pin mapping, and setup notes.
+The V19 and V20 ZIP files have been inspected and assembled into a combined LumiChess V1 source package. The full `.ino` sketches, `web_assets.h`, `sensor_ghost_guard.h`, web pages, PC viewer, build script, preview, and validation notes are **not yet committed into this GitHub repository**. This folder is a status note, not the firmware source.
 
-## Before a firmware release
+The source package keeps the current V20 project together with the complete V19 snapshot. Do not mix the V19/V20 code with the separate LumiMate V2 NFC-board architecture.
 
-1. Keep one complete, buildable source version per release.
-2. Record the ESP32 board profile and partition setting.
-3. Record required Arduino libraries and versions.
-4. Compile before tagging a release.
-5. Test the full 8×8 sensor matrix and all 64 LEDs.
-6. Record known limitations honestly.
+## Arduino build notes from the supplied V20 README
+
+- Board target: ESP32 Dev Module (ESP32-WROOM-32U).
+- Required library: FastLED.
+- ESP32 core provides WiFi, WebServer, Preferences, HTTPClient, ESPmDNS, Update, and ESP32 sleep APIs.
+- Keep the main `.ino`, `web_assets.h`, and `sensor_ghost_guard.h` together in the sketch folder.
+- Use an OTA-capable partition scheme for browser firmware uploads.
+- Back up saved calibration/settings before changing partition layout or erasing flash.
+- Verify/compile before upload; use USB to recover if browser update fails.
+
+## Validation status
+
+The supplied validation notes report browser JavaScript and generated-web-asset checks. They explicitly state that a complete ESP32 Arduino compile, physical flash, real sensor deep-sleep wake, router compatibility, LED current, and sleep current have not been verified on the actual ESP32-WROOM-32U.
+
+Do not describe the firmware as physically validated until those tests are complete.
+
+## Wi-Fi and security
+
+V20 starts the `Smart Chess` AP and optionally joins a home 2.4 GHz router in AP+STA mode. The AP remains available as fallback. The browser updater has no additional web login in the supplied source; keep the board on a trusted network and never forward its web server to the public internet.
