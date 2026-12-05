@@ -17,13 +17,13 @@
 
 ## Current firmware line
 
-<badge color="success">V20 is the current supplied V1 target</badge>
+<badge color="success">V20.1 calibration guard patch</badge>
 
-The supplied **Chess Web V20** source builds on the V19 feature line. V19 is retained as the previous version for comparison and rollback.
+The supplied **Chess Web V20** source builds on the V19 feature line. V19 is retained unchanged as the previous snapshot. V20.1 is a small hardening patch to the 64-square one-magnet calibration.
 
-V20 adds persistent per-square LED colors, persistent animation/settings values, configurable sensor-pattern deep sleep, and direct numeric Home IP access. It retains the physical reed-switch board, chess UI, LED controls, touch/spare-GPIO features, and browser firmware updater.
+V20 adds persistent per-square LED colors, persistent animation/settings, configurable sensor-pattern deep sleep, and numeric Home IP access. V20.1 requires exactly one raw sensor hit and one double-read-confirmed hit on the same physical intersection across three consecutive scans. Multi-hit or unstable readings are rejected, with the detected physical intersections and GPIO pairs reported.
 
-**The V19 and V20 archives have been inspected and bundled together. The complete source and web assets are not yet committed in this GitHub repository.** See [V19 / V20 source review](docs/V19_V20_REVIEW.md) and the [firmware import note](firmware/README.md). Do not treat the documentation-only repository as a compiled or hardware-verified release.
+The V20.1 source package is provided separately; its complete firmware files are not yet committed in this GitHub repository. See [V19 / V20 source review](docs/V19_V20_REVIEW.md) and the [firmware source status](firmware/README.md). It has not been compiled or tested on the physical board.
 
 ## Project identity
 
