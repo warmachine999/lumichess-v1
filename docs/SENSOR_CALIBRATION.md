@@ -35,3 +35,8 @@ The learner refuses incomplete, unstable, or globally ambiguous signatures; it d
 ## What software cannot repair
 
 A short, bridged copper pad, damaged reed, bad connector, unstable solder joint, intermittent contact, or unpredictable physical magnetic interaction needs physical diagnosis. Use the RAW sensor view to see the actual input pattern. Do not bypass a rejected calibration.
+
+
+## Deep-sleep interaction
+
+Starting a fresh 64-square calibration or clearing calibration immediately disables sensor-pattern deep sleep and saves OFF to Preferences. This prevents an old marker pattern from remaining armed while the board map is being replaced. After all 64 signatures solve to one unique mapping, the user may explicitly enable sleep again.
