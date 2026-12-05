@@ -14,6 +14,7 @@
 - Mapping is accepted only when one unique complete row/column solution exists.
 - Sensor-pattern deep sleep stays disabled by default and includes a persistent Disable command and a 120-second reset/wake recovery window.
 - A selected sleep marker that is a learned phantom target is rejected.
+- Starting or clearing calibration immediately saves sensor sleep OFF. Sleep cannot be re-armed until the new 64-square map is uniquely solved.
 
 ## Source package layout
 
