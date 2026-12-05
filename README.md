@@ -91,7 +91,7 @@ A short, bad wire, damaged reed, bridged pad, unstable contact, or changing magn
 
 ## Sensor-pattern deep sleep
 
-Deep sleep is **OFF by default**. When explicitly enabled, the user chooses marker squares, an ALL/ANY condition, a 1–30 second timer polling interval, and a 3–120 second absent-pattern delay.
+Deep sleep is **OFF by default** and cannot be enabled until a complete, unique 64-square signature calibration is saved. Starting or clearing calibration immediately saves sleep OFF. Once calibration is valid, the user can select marker squares, an ALL/ANY condition, a 1–30 second timer polling interval, and a 3–120 second absent-pattern delay.
 
 When the pattern is absent for the configured delay, the firmware turns off Wi-Fi, the web server, mDNS, and LEDs, then enters ESP32 deep sleep. It wakes on the RTC timer, probes the selected pattern, and either starts the normal application or returns to sleep. This is **timer-polled wake**, not an instant reed-switch edge wake. Home Wi-Fi being connected deliberately keeps the board awake.
 
