@@ -20,7 +20,8 @@
 - A connected Home Wi-Fi session prevents sensor-pattern deep sleep.
 
 ## Sensor-pattern deep sleep
-- Disabled by default.
+- Disabled by default and rejected until a complete, unique 64-square calibration is saved.
+- Starting or clearing calibration immediately saves sensor sleep OFF.
 - User-selected logical square mask with ALL/ANY match rule.
 - Timer poll interval: 1–30 seconds.
 - Absent-pattern delay: 3–120 seconds.
