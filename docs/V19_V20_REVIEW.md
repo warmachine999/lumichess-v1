@@ -58,3 +58,23 @@ The supplied browser firmware updater does not implement an additional web login
 ## Repository import status
 
 The V19 and V20 source archives have been inspected and assembled into a separate LumiChess V1 source package. The full firmware files and generated web assets are **not yet committed in this GitHub repository**; the repository documentation must not be mistaken for a completed firmware import.
+
+
+## V20.1 calibration hardening patch
+
+The supplied V20 source was patched for more conservative 64-square calibration:
+
+- A capture requires exactly one raw physical reed activation and exactly one activation confirmed by both reads.
+- The same physical row/column intersection must remain active over three consecutive complete matrix scans.
+- A multi-hit, unstable reading, or changing intersection is rejected. No calibration entry is saved for that step.
+- The rejection message includes raw/confirmed counts, row/column masks, and the physical R/C intersections with their GPIO pairs.
+- While calibration is running, magnet test readings are not forwarded as chess-position changes.
+- Starting a new calibration disables overlapping manual/single-magnet diagnostic modes.
+
+The calibration can discover a consistent row/column permutation. It cannot fix a physical short, damaged reed, bridged solder pad, misplaced wire, or arbitrary matrix ghosting. Multi-hit results must be investigated electrically; do not bypass rejected captures.
+
+## V20.1 validation status
+
+Inline browser JavaScript syntax, literal HTML IDs, and byte-for-byte decompression of the five embedded web assets passed in the source package review. The full ESP32 Arduino compile and all physical board tests remain unverified. Run Arduino IDE Verify before upload.
+
+The V20 Wi-Fi mode remains AP+STA: the `Smart Chess` hotspot stays enabled while the ESP32 also joins a home 2.4 GHz router. V20 deep sleep remains timer-polled (1–30 second interval), not immediate GPIO wake.
