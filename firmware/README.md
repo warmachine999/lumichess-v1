@@ -1,40 +1,45 @@
 # LumiChess V1 Firmware
 
-## Current supplied source
+## Current source package
 
-**V20 is the current V1 firmware target.** The supplied V20 archive includes the V19 feature line and adds:
+**V20.2** is the current patched source package, based on the supplied V20 firmware. V19 is retained unchanged as the previous snapshot. The package also preserves the original V20 and V20.1 source in its Backups folder.
 
-- Persistent per-square manual LED color overrides.
-- Persistent animation modes, palettes, brightness/speed, and custom slots.
-- Configurable sensor-pattern deep sleep with timer-based polling.
-- Numeric Home IP access while connected to the home router.
+### V20.2 changes
 
-The supplied V19 archive is retained as a historical baseline.
+- ESP32 hotspot is the default; Home Wi-Fi is opt-in from Settings.
+- Saved credentials alone do not enable automatic router joining.
+- Old fixed-coordinate ghost-suppression rules are not applied.
+- One-magnet-at-a-time calibration records stable multi-intersection raw signatures, including directional A→A+B patterns.
+- Calibration requires exact double-read confirmation and three identical scans.
+- Mapping is accepted only when one unique complete row/column solution exists.
+- Sensor-pattern deep sleep stays disabled by default and includes a persistent Disable command and a 120-second reset/wake recovery window.
+- A selected sleep marker that is a learned phantom target is rejected.
 
-## Source package status
+## Source package layout
 
-The supplied V19 and V20 archives have been inspected and assembled into a LumiChess V1 source package. V20.1 tightens calibration: a single raw reed activation must also be confirmed by both reads on three consecutive scans. If two physical intersections activate, if the reading is unstable, or if the detected intersection changes, capture is rejected and no mapping is saved for that square. Rejection text reports raw/confirmed counts and the physical intersections with GPIO pairs.
+The V20.2 package contains the main .ino, generated web_assets.h, sensor_ghost_guard.h, source HTML pages, the asset builder, optional PC viewer, tests, docs, and backups of the original V19/V20/V20.1 materials.
 
-Calibration scans are no longer forwarded into the live chess position. The full firmware and web assets are included in the separate V20.1 ZIP package, but are **not yet committed into this GitHub repository**. This file is a status note, not the firmware source.
+The GitHub repository currently contains documentation and engineering notes. The complete source package is supplied as a ZIP; it has not yet been committed file-by-file into this repository.
 
-The package includes V19 unchanged as a rollback/reference snapshot. Do not mix V19/V20 reed-matrix code with the separate LumiMate V2 NFC-board architecture.
-
-## Arduino build notes from the supplied V20 README
+## Arduino setup
 
 - Board target: ESP32 Dev Module (ESP32-WROOM-32U).
-- Required library: FastLED.
-- ESP32 core provides WiFi, WebServer, Preferences, HTTPClient, ESPmDNS, Update, and ESP32 sleep APIs.
-- Keep the main `.ino`, `web_assets.h`, and `sensor_ghost_guard.h` together in the sketch folder.
-- Use an OTA-capable partition scheme for browser firmware uploads.
-- Back up saved calibration/settings before changing partition layout or erasing flash.
-- Verify/compile before upload; use USB to recover if browser update fails.
+- Required third-party library: FastLED.
+- ESP32 core provides WiFi, WebServer, Preferences, HTTPClient, ESPmDNS, Update, and sleep APIs.
+- Keep .ino, web_assets.h, and sensor_ghost_guard.h together.
+- Select an OTA-capable partition only if using /update.
+- Run Arduino IDE **Verify** before upload.
+- First upload should be over USB with sensor deep sleep disabled.
+- Serial Monitor: 115200 baud.
 
-## Validation status
+## Recovery
 
-The supplied validation notes report browser JavaScript and generated-web-asset checks. They explicitly state that a complete ESP32 Arduino compile, physical flash, real sensor deep-sleep wake, router compatibility, LED current, and sleep current have not been verified on the actual ESP32-WROOM-32U.
+Deep sleep removes Wi-Fi and the web server while asleep. A timer wake with no marker match returns to sleep. A physical reset/power-up and successful marker wake give a 120-second awake recovery window. Use the Settings command **Disable Sensor Deep Sleep Now** to save sleep OFF.
 
-Do not describe the firmware as physically validated until those tests are complete.
+The ESP32 ROM serial bootloader is independent of the sketch. On a typical board, hold BOOT (GPIO0) while resetting with EN, then upload over USB. GPIO2 must be floating or low for ESP32 serial download mode; LumiChess uses GPIO2 for LED data, so check attached circuitry if bootloader mode does not start. See Espressif's official [Boot Mode Selection guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html).
 
-## Wi-Fi and security
+## Validation
 
-V20 starts the `Smart Chess` AP and optionally joins a home 2.4 GHz router in AP+STA mode. The AP remains available as fallback. The browser updater has no additional web login in the supplied source; keep the board on a trusted network and never forward its web server to the public internet.
+The JavaScript, static IDs, compressed web assets, and extracted C++ host tests passed. Full Arduino compilation and physical board tests have **not** been completed. See tests/VALIDATION.md and docs/RECOVERY_AND_SLEEP.md.
+
+Do not describe the board as verified until the source has compiled and the real board has passed the hardware test plan.
