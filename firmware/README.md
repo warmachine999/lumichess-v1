@@ -13,9 +13,11 @@ The supplied V19 archive is retained as a historical baseline.
 
 ## Source package status
 
-The V19 and V20 ZIP files have been inspected and assembled into a combined LumiChess V1 source package. The full `.ino` sketches, `web_assets.h`, `sensor_ghost_guard.h`, web pages, PC viewer, build script, preview, and validation notes are **not yet committed into this GitHub repository**. This folder is a status note, not the firmware source.
+The supplied V19 and V20 archives have been inspected and assembled into a LumiChess V1 source package. V20.1 tightens calibration: a single raw reed activation must also be confirmed by both reads on three consecutive scans. If two physical intersections activate, if the reading is unstable, or if the detected intersection changes, capture is rejected and no mapping is saved for that square. Rejection text reports raw/confirmed counts and the physical intersections with GPIO pairs.
 
-The source package keeps the current V20 project together with the complete V19 snapshot. Do not mix the V19/V20 code with the separate LumiMate V2 NFC-board architecture.
+Calibration scans are no longer forwarded into the live chess position. The full firmware and web assets are included in the separate V20.1 ZIP package, but are **not yet committed into this GitHub repository**. This file is a status note, not the firmware source.
+
+The package includes V19 unchanged as a rollback/reference snapshot. Do not mix V19/V20 reed-matrix code with the separate LumiMate V2 NFC-board architecture.
 
 ## Arduino build notes from the supplied V20 README
 
