@@ -1,80 +1,102 @@
-# V19 / V20 Source Review
+# V19 / V20 / V20.2 Source Review
 
-## Source files reviewed
+## Source archives
 
-- V19 archive: `Chess_Web_V19_Light_Hub_Fixed.zip`
-- V20 archive: `Chess_Web_V20_Sensor_Sleep_AutoSave.zip`
+- Previous firmware: Chess_Web_V19_Light_Hub_Fixed.zip
+- Supplied newer firmware: Chess_Web_V20_Sensor_Sleep_AutoSave.zip
+- V20.1 patch archive: LumiChess_V1_V20_1_Calibration_Guard_Fix.zip
+- Current patched working source: V20.2
 
-**V20 is the current V1 source target.** It includes the V19 feature line and adds persistent manual square LED overrides, persistent animation/settings values, configurable sensor-pattern deep sleep, and a direct numeric Home IP link. V19 is preserved as the previous snapshot.
+## V20 feature line
 
-## V20 Wi-Fi behavior
+The supplied V20 firmware builds on V19 and adds persistent manual square LED color overrides, persistent animation/settings values, sensor-pattern deep sleep, and numeric Home IP access.
 
-The supplied V20 code starts the ESP32 access point named `Smart Chess`. It can then connect to a saved 2.4 GHz home router using AP+STA mode. The access point is kept as a fallback; joining the home router does not turn it off.
+## V20.2 network behavior
 
-- AP address: `192.168.4.1`
-- Home-network access: use the numeric IP shown in Settings → Wi-Fi.
-- mDNS name: `smartchess.local` when supported by the client/network.
-- Hotspot-only mode disables the saved-router auto-reconnect path.
-- The ESP32 has one 2.4 GHz radio. Scanning and joining can briefly affect the hotspot. Automatic reconnect waits for the hotspot to have no clients, while a manual connection can take priority.
+- Boot starts the ESP32 AP named Smart Chess.
+- Default AP address: 192.168.4.1.
+- Saved SSID/password do not cause automatic router joining.
+- Home Wi-Fi is enabled only after the user explicitly presses Connect in Settings; the opt-in is saved in Preferences.
+- While Home Wi-Fi is active, the ESP32 AP remains available.
+- The user can switch Home Wi-Fi off and return to hotspot-only mode.
+- Home Wi-Fi being connected deliberately prevents sensor-pattern deep sleep.
 
-Therefore, this build adds home-router access but does **not** eliminate the ESP32 hotspot. If the goal is to stop the ESP32 from broadcasting its own access point, a separate Wi-Fi behavior change is required.
+This is not Home-Wi-Fi-only mode. It is hotspot-only by default, with an optional user-enabled Home Wi-Fi connection.
 
-## V20 sensor-pattern deep sleep
+## Why the sensor logic changed
 
-The firmware allows a comma-separated selection of squares from A1 to H8 and an ALL or ANY match rule. The timer probe interval is configurable from 1 to 30 seconds; the idle delay is configurable from 3 to 120 seconds.
+The earlier firmware included a fixed, directional ghost-suppression table with assumptions such as G8→G7, H8→H7, G2→H2, H3→G3, plus additional row/fanout rules. These fixed rules can suppress the wrong squares on a board whose actual wiring behavior differs.
 
-When the configured pattern is absent for the idle delay, the ESP32 enters deep sleep. During sleep, Wi-Fi, the web server, mDNS, and LEDs are unavailable. The device wakes on a timer, scans the matrix, and restores the normal application when the configured pattern matches. This is timer-based polling, not immediate GPIO wake on a reed-switch edge.
+The raw matrix input is taken from the ESP32's row/column GPIO reads. The fixed guard only changes the corrected logical view; it does not create a raw electrical HIGH reading. Therefore V20.2 does not apply that old coordinate table.
 
-Calibration, manual reed testing, single-magnet test, arcade games, active physical lift/move guidance, and OTA activity are excluded from sleep entry.
+## V20.2 one-way signature calibration
 
-## Other V20 changes
+- The user is prompted through A1–H8, one test magnet at a time.
+- All other pieces/magnets must be removed.
+- Each prompted square records the complete raw physical signature, not just one active sensor.
+- The raw first-read signature must equal the double-read-confirmed signature.
+- It must repeat unchanged across three complete scans.
+- Up to 16 stable physical intersections are accepted in a single prompted signature; larger or unstable patterns are rejected.
+- After all 64 prompts, the firmware solves one global row/column mapping.
+- Zero or multiple valid mappings are rejected; the old mapping is not replaced by a guess.
+- The one-way extra targets are learned from the calibration signatures and used only in the interpreted map; raw diagnostic snapshots remain available.
+- Calibration scans do not update the live chess position.
 
-- Manual per-square LED color overrides are stored in Preferences and restored after boot.
-- Animation mode/palette, brightness/speed, game and move-guide colors, and custom animation slots are persisted.
-- Global HARD SAVE includes sensor-pattern sleep settings.
-- The browser firmware uploader remains available at `/update`.
+### Important unavoidable ambiguity
 
-## Hardware baseline retained
+If a magnet on A produces exactly the same raw A+B input as placing magnets on A and B simultaneously, those cases are indistinguishable to the software. An already accepted B is preserved, but a newly introduced B may be suppressed until A is removed. A stable learned correction cannot repair a short, broken reed, bad connector, bridged pad, unstable contact, or arbitrary matrix ghosting.
 
-- ESP32-WROOM-32U
-- 64 reed switches in an 8×8 matrix
-- 64 WS2812B LEDs; data GPIO 2; GRB order
-- Rows: 13, 14, 16, 17, 18, 19, 21, 22
-- Physical columns: 23, 25, 26, 27, 32, 33, 4, 5
-- The documented logical A–H column mapping is 27, 4, 5, 23, 32, 26, 33, 25
+## V20.2 sensor-pattern deep sleep
 
-The logical file mapping is not the same as the physical column order. Saved mappings/calibration must be checked before rewiring.
+- Off by default.
+- Select one or more logical squares.
+- Select ALL or ANY.
+- Timer poll interval: 1–30 seconds.
+- Absent-pattern idle delay: 3–120 seconds.
+- Wi-Fi AP/STA, web server, mDNS, and LEDs are disabled while asleep.
+- A timer wake probes the matrix and either starts the full application or returns to sleep.
+- This is timer polling, not immediate reed-switch edge wake.
+- Home Wi-Fi connected mode prevents sleep.
+- Learned phantom-target squares are rejected as sleep markers.
+- Older saved patterns overlapping newly learned phantom targets are disabled at boot.
+- Successful marker wake and physical reset/power-up give a 120-second awake recovery window.
+- Settings exposes a persistent immediate OFF command for sensor-pattern sleep.
+
+ESP32 deep-sleep wake restarts the application. RAM-only state is lost; settings persisted in Preferences remain. USB recovery is independent of the application; see Espressif's [Boot Mode Selection guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html).
+
+## Hardware baseline
+
+- ESP32-WROOM-32U.
+- 64 reed switches in an 8×8 matrix.
+- 64 WS2812B LEDs, GPIO 2, GRB.
+- Rows: 13, 14, 16, 17, 18, 19, 21, 22.
+- Physical columns: 23, 25, 26, 27, 32, 33, 4, 5.
+- Original logical A–H column order: 27, 4, 5, 23, 32, 26, 33, 25.
+
+Always distinguish physical C1–C8 ordering from logical A–H ordering.
 
 ## Validation limits
 
-The supplied V20 validation file reports browser JavaScript checks, web-asset consistency checks, and selected source-level tests. It explicitly marks the full ESP32 Arduino build, physical flashing, router compatibility, reed-matrix sleep sensing, LED current, deep-sleep current, and wake timing as not yet tested on the physical ESP32-WROOM-32U.
+Passed in the source workspace:
+- inline JavaScript syntax checks for five web pages;
+- static HTML ID uniqueness checks;
+- byte-for-byte gzip asset comparisons;
+- host C++ tests for the directed calibration mapping solver and one-way correction filter;
+- source checks for AP-only default, Home Wi-Fi opt-in, sleep OFF default, persistent sleep OFF endpoint, and recovery grace.
 
-Do not describe V20 as physically verified until those checks have been run on the actual board.
+Not yet tested:
+- full Arduino ESP32 compilation;
+- USB or browser OTA flashing;
+- physical 64-switch readings and calibration;
+- actual Home Wi-Fi/router compatibility;
+- real current consumption, deep-sleep current, or timer wake timing.
 
-## Network security note
+The current package must pass Arduino IDE Verify and physical tests before being called hardware-verified.
 
-The supplied browser firmware updater does not implement an additional web login. A device on the board hotspot or the same LAN may be able to reach the firmware upload endpoint. Keep the board on a trusted network and do not forward its web server to the public internet. Never commit home Wi-Fi passwords or tokens.
+## Network security
 
-## Repository import status
+The browser firmware updater does not implement a separate login. Keep the board on a trusted local network and never expose the HTTP server to the public internet. Do not commit Home Wi-Fi credentials to GitHub.
 
-The V19 and V20 source archives have been inspected and assembled into a separate LumiChess V1 source package. The full firmware files and generated web assets are **not yet committed in this GitHub repository**; the repository documentation must not be mistaken for a completed firmware import.
+## Repository/source status
 
-
-## V20.1 calibration hardening patch
-
-The supplied V20 source was patched for more conservative 64-square calibration:
-
-- A capture requires exactly one raw physical reed activation and exactly one activation confirmed by both reads.
-- The same physical row/column intersection must remain active over three consecutive complete matrix scans.
-- A multi-hit, unstable reading, or changing intersection is rejected. No calibration entry is saved for that step.
-- The rejection message includes raw/confirmed counts, row/column masks, and the physical R/C intersections with their GPIO pairs.
-- While calibration is running, magnet test readings are not forwarded as chess-position changes.
-- Starting a new calibration disables overlapping manual/single-magnet diagnostic modes.
-
-The calibration can discover a consistent row/column permutation. It cannot fix a physical short, damaged reed, bridged solder pad, misplaced wire, or arbitrary matrix ghosting. Multi-hit results must be investigated electrically; do not bypass rejected captures.
-
-## V20.1 validation status
-
-Inline browser JavaScript syntax, literal HTML IDs, and byte-for-byte decompression of the five embedded web assets passed in the source package review. The full ESP32 Arduino compile and all physical board tests remain unverified. Run Arduino IDE Verify before upload.
-
-The V20 Wi-Fi mode remains AP+STA: the `Smart Chess` hotspot stays enabled while the ESP32 also joins a home 2.4 GHz router. V20 deep sleep remains timer-polled (1–30 second interval), not immediate GPIO wake.
+The GitHub repo holds project documentation and engineering notes. The full V20.2 source package is currently supplied separately as a ZIP and is not committed file-by-file in this repository.
