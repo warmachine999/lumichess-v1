@@ -15,9 +15,9 @@
 
 <sub>External reference: a separate community Smart Chess Board project using magnets, reed switches, multiplexers, and an ESP32. [Source project](https://www.pcbway.com/project/shareproject/Smart_Chess_Board.html).</sub>
 
-![Connected chessboard lighting reference](https://cdn.sparkfun.com/assets/home_page_posts/2/1/5/5/Chess_Board_Project-02.jpg)
+![External smart chessboard concept render](https://pcbwayfile.s3-us-west-2.amazonaws.com/project/21/04/30/0458245386400.jpg)
 
-<sub>External visual reference: [SparkFun — Connected Chess Boards](https://www.sparkfun.com/news/2155). Not LumiChess hardware.</sub>
+<sub>External reference: a separate maker's chessboard render from the same PCBWay project. Not LumiChess hardware. [Source project](https://www.pcbway.com/project/shareproject/Smart_Chess_Board.html).</sub>
 
 ---
 
